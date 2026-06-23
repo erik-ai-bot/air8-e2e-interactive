@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Air8 — E2E Supply Chain Intelligence Map</title>
+<style>
+:root{--bg:#0f1117;--bg2:#1a2332;--bg3:#141c28;--bd:#2a3a50;--tx:#e2e8f0;--mu:#8899b4;--ac:#f97316;--gr:#22c55e;--bl:#3b82f6;--pu:#a855f7;--am:#f59e0b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:'Inter',-apple-system,sans-serif;font-size:12px;min-height:100vh;overflow-x:auto}
+a{color:inherit;text-decoration:none}
+header{background:var(--bg2);border-bottom:1px solid var(--bd);padding:11px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:15px;font-weight:800;color:#fff}.logo span{color:var(--ac)}
+.hdr{font-size:11px;color:var(--mu);margin-left:auto}
+.sel{display:flex;gap:4px;margin:12px 20px 0;flex-wrap:wrap}
+.sel button{padding:7px 15px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--bd);background:var(--bg2);color:var(--mu);transition:all .2s}
+.sel button:hover{border-color:var(--ac);color:#fff}
+.sel button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.lgd{display:flex;gap:13px;flex-wrap:wrap;margin:9px 20px;font-size:10px;color:var(--mu);align-items:center}
+.li{display:flex;align-items:center;gap:5px}
+.ld{width:9px;height:9px;border-radius:50%}
+.ld.act{background:var(--gr)}.ld.dim{background:var(--mu);opacity:.35}
+.ld.glow{background:var(--ac);box-shadow:0 0 6px var(--ac)}
+.ndot{width:9px;height:9px;border-radius:50%;display:inline-block}
+#banner{display:none;align-items:center;gap:12px;margin:10px 20px 0;padding:11px 16px;background:var(--bg2);border:1px solid var(--bd);border-radius:10px}
+#banner.on{display:flex}
+.bav{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.bn{font-size:14px;font-weight:700;color:#fff}.bs{font-size:10px;color:var(--mu)}
+.bsc{font-size:22px;font-weight:900;margin-left:auto;text-align:right;color:#fff}
+.bscl{font-size:9px;color:var(--mu);text-align:right}
+.map-wrap{padding:10px 20px 50px}.map-inner{min-width:1050px}
+.row{display:flex;align-items:flex-start;gap:6px;margin-bottom:12px}
+.shdr{display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:7px;margin-bottom:8px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#fff;white-space:nowrap}
+.shdr .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.shdr .cnt{font-size:9px;font-weight:400;opacity:.65;margin-left:auto}
+.col{display:flex;flex-direction:column;gap:5px;min-width:125px}
+.lbl{font-size:9px;color:var(--mu);width:30px;text-align:right;padding-top:8px;flex-shrink:0;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.nd{position:relative;border-radius:7px;padding:7px 9px;font-size:10px;font-weight:600;cursor:pointer;transition:all .18s;border:1.5px solid;min-width:116px;white-space:nowrap;line-height:1.35;background:var(--bg2);color:#fff}
+.nd .nl{font-size:9px;font-weight:400;opacity:.6;display:block;margin-top:2px}
+.nd:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.nd.dim{opacity:.15;border-color:var(--mu)!important;background:var(--bg3)!important;color:var(--mu)!important}
+@keyframes sg{0%,100%{box-shadow:0 0 0 0 rgba(249,115,22,.55)}50%{box-shadow:0 0 0 5px rgba(249,115,22,.12)}}
+.nd.score{animation:sg 2.2s ease-in-out infinite}
+.nd.cust{border-color:#60a5fa!important}
+.nd.tp{border-color:#c084fc!important}
+.nd.bank{border-color:#fbbf24!important}
+.nd.insp{border-color:#2edc96!important}
+.nd.warn{border-color:var(--am);color:var(--am)}
+.nd.good{border-color:var(--gr);color:var(--gr)}
+.nd.bad{border-color:#ef4444;color:#ef4444}
+.nd.sc-amber{border-color:rgba(245,158,11,.5);color:var(--am)}
+.nd.sc-green{border-color:rgba(34,197,94,.4);color:var(--gr)}
+.nd.sc-blue{border-color:rgba(59,130,246,.4);color:var(--bl)}
+.nd.sc-purple{border-color:rgba(168,85,247,.4);color:var(--pu)}
+#popup{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--bg2);border:1px solid var(--bd);border-radius:14px;padding:22px;width:370px;max-width:92vw;z-index:9999;box-shadow:0 24px 70px rgba(0,0,0,.7)}
+#popup.on{display:block}
+.bk{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9998;display:none}
+.bk.on{display:block}
+.ph{display:flex;align-items:flex-start;gap:10px;margin-bottom:13px;flex-wrap:wrap}
+.pt{font-size:15px;font-weight:800;color:#fff;line-height:1.3;flex:1}
+.pi{font-size:10px;color:var(--mu);margin-top:3px;width:100%}
+.pb{display:inline-block;font-size:9px;padding:2px 8px;border-radius:99px;font-weight:600}
+.pb.g{background:rgba(34,197,94,.2);color:var(--gr)}
+.pb.o{background:rgba(245,158,11,.2);color:var(--am)}
+.pb.m{background:rgba(100,116,139,.2);color:var(--mu)}
+.px{font-size:18px;cursor:pointer;color:var(--mu);margin-left:auto;line-height:1;padding:2px 4px;flex-shrink:0}
+.px:hover{color:#fff}
+.ps{font-size:10px;color:var(--mu);margin-bottom:12px;padding:7px 10px;background:var(--bg3);border-radius:6px}
+.pr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(42,58,80,.4);font-size:12px}
+.pr:last-of-type{border-bottom:none}
+.pr .l{color:var(--mu)}
+.pr .v{font-weight:700}
+.pr .v.g{color:var(--gr)}.pr .v.o{color:var(--am)}.pr .v.r{color:#ef4444}.pr .v.dim{color:var(--mu)}
+.pcmp{display:flex;gap:8px;margin-top:12px}
+.pci{flex:1;background:var(--bg3);border-radius:8px;padding:9px 6px;text-align:center}
+.pcv{font-size:18px;font-weight:900;color:#fff}
+.pcl{font-size:9px;color:var(--mu);margin-top:3px}
+.pbar{height:4px;background:var(--bd);border-radius:2px;margin-top:10px;overflow:hidden}
+.pbf{height:100%;border-radius:2px}
+.pbf.g{background:var(--gr)}.pbf.o{background:var(--am)}.pbf.r{background:#ef4444}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Air8 <span>E2E Supply Chain Intelligence Map</span></div>
+  <div class="hdr">Click any node to view data</div>
+</header>
+
+<div class="sel">
+  <button class="on" id="btn-all" onclick="sel('all')">All (3 suppliers)</button>
+  <button id="btn-mybari" onclick="sel('mybari')">M.Y. Bari</button>
+  <button id="btn-gulahmed" onclick="sel('gulahmed')">Gul Ahmed</button>
+  <button id="btn-banatoys" onclick="sel('banatoys')">Banatoys</button>
+</div>
+
+<div class="lgd">
+  <div class="li"><div class="ld act"></div> Has data</div>
+  <div class="li"><div class="ld dim"></div> No data</div>
+  <div class="li"><div class="ld glow"></div> Scorecard</div>
+  <div class="li"><div class="ndot" style="background:#60a5fa"></div> FR / Customs</div>
+  <div class="li"><div class="ndot" style="background:#c084fc"></div> 3rd Party</div>
+  <div class="li"><div class="ndot" style="background:#2edc96"></div> Inspection</div>
+  <div class="li"><div class="ndot" style="background:#fbbf24"></div> Financial</div>
+</div>
+
+<div id="banner">
+  <div class="bav" id="bav"></div>
+  <div><div class="bn" id="bn"></div><div class="bs" id="bs"></div></div>
+  <div class="bsc"><span id="bscval">—</span><div class="bscl">/ 100 score</div></div>
+</div>
+
+<div class="map-wrap"><div class="map-inner" id="map">
+
+<!-- FLOW ROW: SOURCES -> PROCUREMENT -> PRODUCTION -> QUALITY -> DELIVERY -> PAYMENT -> RISK -->
+<div class="row">
+
+<!-- SOURCES -->
+<div class="col">
+  <div class="shdr" style="background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.25);color:var(--am)"><div class="dot" style="background:var(--am)"></div>Sources</div>
+  <div class="nd cust" data-n="bom" data-s="all">BOM / PO<span class="nl">partial</span></div>
+  <div class="nd cust" data-n="cust_p" data-s="gulahmed,banatoys">Customs Data<span class="nl">1688 up+dn</span></div>
+  <div class="nd tp" data-n="tp_p" data-s="gulahmed,banatoys">3rd Party / AI<span class="nl">trade intel</span></div>
+  <div class="nd insp" data-n="insp" data-s="mybari">Inspection Report<span class="nl">active</span></div>
+  <div class="nd bank" data-n="bank" data-s="mybari">Bank Statement<span class="nl">partial</span></div>
+  <div class="nd bad" data-n="fin" data-s="mybari">Financial Statement<span class="nl">gap</span></div>
+</div>
+
+<!-- PROCUREMENT -->
+<div class="col">
+  <div class="shdr" style="background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.25);color:var(--am)"><div class="dot" style="background:var(--am)"></div>Procurement<span class="cnt">4 metrics</span></div>
+  <div class="nd sc-amber" data-n="sup_map" data-s="mybari">Upstream supplier map<span class="nl">~35 suppliers</span></div>
+  <div class="nd sc-amber" data-n="concentration" data-s="mybari">Sourcing concentration<span class="nl">Top3=73% yarn</span></div>
+  <div class="nd sc-amber" data-n="designated" data-s="mybari">Designated vs non-desig<span class="nl">partial</span></div>
+  <div class="nd sc-amber" data-n="rm_comp" data-s="mybari">RM composition &amp; BOM<span class="nl">partial</span></div>
+</div>
+
+<!-- PRODUCTION -->
+<div class="col">
+  <div class="shdr" style="background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);color:var(--gr)"><div class="dot" style="background:var(--gr)"></div>Production<span class="cnt">4 metrics</span></div>
+  <div class="nd sc-green" data-n="capacity" data-s="mybari">Capacity (workers/lines)<span class="nl">~2,500 workers</span></div>
+  <div class="nd sc-green" data-n="milestones" data-s="mybari">Production milestones<span class="nl">partial</span></div>
+  <div class="nd sc-green" data-n="compliance_fac" data-s="mybari">Factory Compliance Certs<span class="nl">SEDEX ISO OEKO</span></div>
+  <div class="nd sc-green" data-n="wip" data-s="mybari">WIP Report<span class="nl">partial</span></div>
+</div>
+
+<!-- QUALITY -->
+<div class="col">
+  <div class="shdr" style="background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);color:var(--gr)"><div class="dot" style="background:var(--gr)"></div>Quality<span class="cnt">3 metrics</span></div>
+  <div class="nd sc-green good" data-n="pass_rate" data-s="mybari">1st Pass Rate<span class="nl">14.07/15 · 100%</span></div>
+  <div class="nd sc-green good" data-n="defect" data-s="mybari">Defect ratio<span class="nl">0.39% · excellent</span></div>
+  <div class="nd sc-green" data-n="compliance_insp" data-s="mybari">Factory compliance<span class="nl">SEDEX ISO OEKO</span></div>
+</div>
+
+<!-- DELIVERY -->
+<div class="col">
+  <div class="shdr" style="background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);color:var(--bl)"><div class="dot" style="background:var(--bl)"></div>Delivery<span class="cnt">5 metrics</span></div>
+  <div class="nd cust" data-n="td_d" data-s="mybari">PO / Invoice / Shipment<span class="nl">2,230 shipments</span></div>
+  <div class="nd sc-blue score" data-n="otd" data-s="mybari">OTD rate &amp; avg delay<span class="nl">100% / 4.22d avg</span></div>
+  <div class="nd sc-blue score" data-n="dif" data-s="mybari">DIF% (Delivery in Full)<span class="nl">100% · peer 95%</span></div>
+  <div class="nd sc-blue" data-n="freq" data-s="mybari">Shipping frequency &amp; vol<span class="nl">5 countries</span></div>
+</div>
+
+<!-- PAYMENT & FINANCE -->
+<div class="col">
+  <div class="shdr" style="background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.2);color:var(--pu)"><div class="dot" style="background:var(--pu)"></div>Payment<span class="cnt">5 metrics</span></div>
+  <div class="nd cust" data-n="td_pay" data-s="mybari">PO / Invoice (FR)<span class="nl">FR tab</span></div>
+  <div class="nd cust" data-n="cust_pay" data-s="gulahmed">Customs Payment Data<span class="nl">1688</span></div>
+  <div class="nd sc-purple" data-n="b_count" data-s="mybari,gulahmed,banatoys">Buyer count &amp; tier<span class="nl">40 / 54 / 79</span></div>
+  <div class="nd sc-purple" data-n="b_conc" data-s="mybari">Buyer concentrationHHi<span class='nl'>Top3=66pct</span></div></div>
+<div class='col'><div class='shdr' style='background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:#8899b4'><div class='dot' style='background:#8899b4'></div>Risk Dimensions<span class='cnt'>6 dims</span></div>
+<div class='nd warn' data-n='sup_stab' data-s='mybari'>Supplier Stability<span class='nl'>partial</span></div>
+<div class='nd warn' data-n='rm_risk' data-s='mybari'>Raw Material Risk<span class='nl'>BCI UFLPA gap</span></div>
+<div class='nd warn' data-n='cap_val' data-s='mybari'>Capacity Validation<span class='nl'>partial</span></div>
+<div class='nd' data-n='prod_ontrack' data-s='mybari'>Production On-Track<span class='nl'>partial</span></div>
+<div class='nd' data-n='quality_cons' data-s='mybari'>Quality Consistency<span class='nl'>good</span></div>
+<div class='nd' data-n='insp_tol' data-s='mybari'>Inspection Tolerance<span class='nl'>good</span></div>
+</div>
+<div class='col'><div class='shdr' style='background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.2);color:#f97316'><div class='dot' style='background:#f97316'></div>Scorecard<span class='cnt'>6 metrics</span></div>
+<div class='nd score' data-n='buyer_dep' data-s='mybari'>Buyer Dependency<span class='nl'>good scorecard</span></div>
+<div class='nd score' data-n='b_cred_d' data-s='mybari'>Buyer Credit Quality<span class='nl'>partial</span></div>
+<div class='nd score' data-n='fin_h' data-s='mybari'>Financial Health<span class='nl'>gap</span></div>
+<div class='nd score' data-n='otd_tol' data-s='mybari'>OTD Tolerance<span class='nl'>good</span></div>
+<div class='nd score' data-n='dif_perf' data-s='mybari'>DIF percent Performance<span class='nl'>good</span></div>
+<div class='nd score' data-n='delay_imp' data-s='mybari'>Delay Impact Handling<span class='nl'>good</span></div>
+</div>
+</div></div></div></div>
+<div class='bk' id='bk' onclick='closePopup()'></div>
+<div id='popup'><div class='ph'><div><div class='pt' id='pop-title'>Metric</div><div class='pi' id='pop-id'>id: x</div></div><span class='pb g' id='pop-badge'>Confirmed</span><span class='px' onclick='closePopup()'>x</span></div><div class='ps' id='pop-src'>Source: FR tab</div><div id='pop-rows'></div><div class='pcmp' id='pop-cmp'></div><div class='pbar' id='pop-bar'><div class='pbf g' id='pop-bf' style='width:80%'></div></div></div>
+<script>var DATA={
+bom:{n:'BOM / PO',s:'Internal supplier data',ss:'Partial',rows:[{l:'M.Y. Bari',v:'Partial coverage',c:'o'},{l:'Gul Ahmed',v:'-',c:'dim'},{l:'Banatoys',v:'-',c:'dim'}]},
+cust_p:{n:'Customs Data 1688',s:'1688 China Customs',ss:'Partial',rows:[{l:'M.Y. Bari',v:'-',c:'dim'},{l:'Gul Ahmed',v:'3,097 up / 23,353 dn txns',c:'g'},{l:'Banatoys',v:'NA HK trading',c:'dim'}]},
+tp_p:{n:'3rd Party / AI Intel',s:'Trade databases web',ss:'Partial',rows:[{l:'M.Y. Bari',v:'-',c:'dim'},{l:'Gul Ahmed',v:'Available via 3P',c:'o'},{l:'Banatoys',v:'Available via 3P',c:'o'}]},
+insp:{n:'Inspection Report',s:'Internal QC records',ss:'Active',rows:[{l:'M.Y. Bari',v:'Active Final Pass 100pct',c:'g'}]},
+bank:{n:'Bank Statement',s:'Internal financial records',ss:'Partial',rows:[{l:'M.Y. Bari',v:'Partial data',c:'o'}]},
+fin:{n:'Financial Statement',s:'Internal financial records',ss:'Gap',rows:[{l:'M.Y. Bari',v:'Data gap',c:'r'}]},
+sup_map:{n:'Upstream Supplier Mapping',s:'Internal supplier data',ss:'Partial',cmp:true,rows:[{l:'Mapped suppliers',v:'~35',c:'g'},{l:'Key suppliers',v:'Masood Roomi Sapphire Archroma',c:'o'},{l:'Concentration',v:'Top3=73pct yarn',c:'o'},{l:'Peer avg',v:'Top3~60pct typical',c:'dim'}]},
+concentration:{n:'Sourcing Concentration',s:'Internal',ss:'Partial',cmp:true,rows:[{l:'Top supplier',v:'19.9pct KAKACLO',c:'o'},{l:'Top 10 share',v:'63.2pct',c:'o'},{l:'HHI',v:'667 unconcentrated',c:'g'},{l:'Peer HHI',v:'~800 typical',c:'dim'}]},
+capacity:{n:'Capacity Workers Lines',s:'Internal',ss:'Confirmed',cmp:true,rows:[{l:'M.Y. Bari workers',v:'~2,500',c:'g'},{l:'Factories',v:'3',c:'g'},{l:'Peer avg textile',v:'~1,800 workers',c:'dim'}]},
+pass_rate:{n:'1st Pass Rate',s:'Internal QC',ss:'Confirmed',cmp:true,rows:[{l:'M.Y. Bari',v:'100pct',c:'g'},{l:'Score',v:'14.07 of 15',c:'g'},{l:'Peer avg',v:'~95pct typical',c:'dim'},{l:'Benchmark',v:'98pct+ world-class',c:'dim'}]},
+defect:{n:'Defect Ratio',s:'Internal QC',ss:'Confirmed',cmp:true,rows:[{l:'M.Y. Bari',v:'0.39pct defect rate',c:'g'},{l:'Peer avg',v:'~2.0pct industry',c:'dim'},{l:'Benchmark',v:'<1.0pct target',c:'g'}]},
+td_d:{n:'PO Invoice Shipment',s:'FR tab internal',ss:'Active',rows:[{l:'M.Y. Bari',v:'2,230 shipments',c:'g'},{l:'Gul Ahmed',v:'452 invoices',c:'g'},{l:'Banatoys',v:'51 invoices',c:'g'}]},
+otd:{n:'OTD Rate and Avg Delay',s:'Internal shipment records',ss:'Confirmed',cmp:true,rows:[{l:'M.Y. Bari OTD',v:'100pct on-time',c:'g'},{l:'Avg delay',v:'4.22 days',c:'g'},{l:'Peer avg OTD',v:'~95pct typical',c:'dim'},{l:'Peer avg delay',v:'~5 days typical',c:'dim'},{l:'Benchmark',v:'>97pct OTD target',c:'g'}]},
+dif:{n:'DIF percent In Full',s:'Internal shipment records',ss:'Confirmed',cmp:true,rows:[{l:'M.Y. Bari DIF',v:'100pct',c:'g'},{l:'Peer avg',v:'~95pct typical',c:'dim'},{l:'Benchmark',v:'>97pct DIF target',c:'g'}]},
+td_pay:{n:'PO Invoice FR Records',s:'FR tab',ss:'Active',rows:[{l:'M.Y. Bari FR',v:'TBC',c:'o'},{l:'Gul Ahmed FR',v:'390 FR records',c:'g'},{l:'Banatoys FR',v:'47 FR records',c:'g'}]},
+b_count:{n:'Buyer Count and Tier',s:'Internal',ss:'Confirmed',rows:[{l:'M.Y. Bari',v:'40 buyers',c:'g'},{l:'Gul Ahmed',v:'54 buyers',c:'g'},{l:'Banatoys',v:'79 buyers',c:'g'}]},
+b_conc:{n:'Buyer Concentration HHI',s:'Internal',ss:'Partial',cmp:true,rows:[{l:'M.Y. Bari Top3',v:'66pct medium conc.',c:'o'},{l:'Peer avg Top3',v:'~55pct typical',c:'dim'}]},
+buyer_dep:{n:'Buyer Dependency',s:'Internal',ss:'Good',rows:[{l:'M.Y. Bari',v:'40 buyers Top3=66pct',c:'o'}]},
+b_cred_d:{n:'Buyer Credit Quality',s:'3rd party internal',ss:'Partial',rows:[{l:'M.Y. Bari',v:'BBB+ BB- rated buyers',c:'o'}]},
+fin_h:{n:'Financial Health',s:'Internal',ss:'Gap',rows:[{l:'M.Y. Bari',v:'Score 18M+ turnover',c:'o'}]},
+otd_tol:{n:'OTD Tolerance',s:'Internal',ss:'Good',rows:[{l:'M.Y. Bari',v:'100pct OTD 4.22d avg delay',c:'g'}]},
+dif_perf:{n:'DIF percent Performance',s:'Internal',ss:'Good',rows:[{l:'M.Y. Bari',v:'100pct DIF',c:'g'}]},
+delay_imp:{n:'Delay Impact Handling',s:'Internal',ss:'Good',rows:[{l:'M.Y. Bari',v:'4.22d avg delay peer 5d',c:'g'}]}
+};document.querySelectorAll('.nd').forEach(function(n){n.addEventListener('click',function(){if(n.classList.contains('dim'))return;openPopup(n.dataset.n)})});function closePopup(){document.getElementById('popup').classList.remove('on');document.getElementById('bk').classList.remove('on')}function openPopup(nid){var d=DATA[nid];if(!d)return;document.getElementById('pop-title').textContent=d.n;document.getElementById('pop-id').textContent='id: '+nid;document.getElementById('pop-src').textContent='Source: '+d.s;var b=document.getElementById('pop-badge');b.textContent=d.ss||'Confirmed';b.className='pb '+(d.ss==='Confirmed'||d.ss==='Active'||d.ss==='Good'?'g':'o');var rows=document.getElementById('pop-rows');rows.innerHTML=d.rows.map(function(r){return'<div class="pr"><span class="l">'+r.l+'</span><span class="v '+r.c+'">'+r.v+'</span></div>'}).join('');var cmp=document.getElementById('pop-cmp');var bar=document.getElementById('pop-bar');var bf=document.getElementById('pop-bf');if(d.cmp){cmp.style.display='flex';var pct=80;cmp.innerHTML='<div class="pci"><div class="pcv">'+pct+'%</div><div class="pcl">Coverage</div></div>';bar.style.display='block';bf.className='pbf '+(pct>=80?'g':(pct>=50?'o':'r'));bf.style.width=pct+'%'}else{cmp.style.display='none';bar.style.display='none'}document.getElementById('popup').classList.add('on');document.getElementById('bk').classList.add('on')}document.querySelectorAll('.nd').forEach(function(n){n.classList.remove('dim')});</script></body></html>
